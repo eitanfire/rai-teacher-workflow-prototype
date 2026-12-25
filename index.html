@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI for Community Change · Teacher prototype</title>
+  <style>
+    :root { color-scheme: light; --navy:#142640; --ink:#22364b; --muted:#65778a; --teal:#087f7a; --pale:#e3f3f0; --line:#dce5e7; --bg:#f5f7f5; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
+    header { background:var(--navy); color:var(--white); padding:18px max(24px,calc((100vw - 1420px)/2)); display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    header strong { font-size:20px; }
+    header small { color:#c1d1df; }
+    main { max-width:1420px; margin:30px auto; padding:0 24px 70px; }
+    .eyebrow { color:var(--teal); font-weight:800; text-transform:uppercase; letter-spacing:.09em; font-size:12px; }
+    h1 { font-size:36px; margin:7px 0; line-height:1.15; color:var(--navy); }
+    h2 { font-size:24px; margin:0 0 14px; color:var(--navy); }
+    h3 { font-size:17px; margin:0 0 8px; color:var(--navy); }
+    p { margin:0 0 14px; }
+    .intro { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:24px; }
+    .intro p { color:var(--muted); max-width:680px; margin:0; }
+    .intro-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .notice { background:#fff4e8; border:1px solid #edcfae; border-radius:14px; padding:12px 16px; font-size:14px; margin-bottom:22px; }
+    .layout { display:grid; grid-template-columns:240px minmax(0,1fr) 290px; gap:20px; align-items:start; }
+    .panel { background:var(--white); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 4px 18px #14264008; }
+    .stages { padding:14px; }
+    .stages,.sidebar { position:sticky; top:20px; }
+    .stage { border:0; background:transparent; color:var(--ink); display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:14px 12px; border-radius:12px; font:inherit; cursor:pointer; }
+    .stage:hover,.stage:focus-visible { background:#eef6f4; }
+    .stage[aria-current="step"] { background:var(--pale); color:var(--teal); font-weight:750; }
+    .number { display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--line); border-radius:8px; flex:none; font-size:13px; }
+    .stage[aria-current="step"] .number { background:var(--teal); color:#fff; border-color:var(--teal); }
+    .done { margin-left:auto; color:var(--teal); font-weight:800; }
+    .section { border-top:1px solid var(--line); padding-top:22px; margin-top:22px; }
+    .section:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+    .tag { display:inline-block; color:var(--teal); background:var(--pale); border-radius:999px; padding:5px 10px; font-size:12px; font-weight:800; margin-bottom:12px; }
+    .resource { display:block; padding:10px 12px; margin:8px 0; border:1px solid var(--line); border-radius:10px; color:var(--teal); text-decoration:none; }
+    .resource:hover { background:var(--pale); }
+    .resource.muted { color:var(--muted); background:#f8faf9; }
+    .activity-card { border:1px solid var(--line); border-radius:13px; padding:16px; margin:12px 0; background:#fbfcfb; }
+    .activity-card h4 { margin:5px 0 8px; color:var(--navy); font-size:18px; }
+    .activity-card p { margin-bottom:9px; }
+    .activity-card ol { margin:8px 0 12px; padding-left:22px; }
+    .activity-card li { margin:5px 0; }
+    .activity-meta { color:var(--teal); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+    .activity-detail { font-size:14px; }
+    .rating-grid { display:grid; grid-template-columns:minmax(180px,2fr) repeat(4,minmax(75px,1fr)) auto; gap:8px; align-items:end; margin:12px 0; }
+    .rating-grid label { margin:0; font-size:12px; }
+    .rating-grid input { padding:8px; }
+    .rating-result { display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid var(--line); padding:10px 0; }
+    .rating-result p { margin:0; }
+    .rating-result small { color:var(--muted); }
+    .blueprint { white-space:pre-wrap; background:#f8faf9; padding:12px; border-radius:10px; font-size:13px; }
+    label { display:block; font-size:14px; font-weight:750; margin:14px 0 6px; }
+    input,textarea,select { width:100%; border:1px solid #bfcdd2; border-radius:10px; padding:11px 12px; font:inherit; color:var(--ink); background:#fff; }
+    textarea { min-height:92px; resize:vertical; }
+    input:focus,textarea:focus,select:focus { outline:3px solid #b9e6dd; border-color:var(--teal); }
+    .hint { font-size:13px; color:var(--muted); margin:7px 0 0; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .audit-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .audit-card { border:1px solid var(--line); border-radius:13px; padding:14px; }
+    .audit-card h3 span { color:var(--teal); margin-right:8px; }
+    button { font:inherit; cursor:pointer; }
+    .button { border:0; border-radius:10px; padding:11px 15px; color:#fff; background:var(--teal); font-weight:750; }
+    a.button { display:inline-block; text-decoration:none; }
+    .button:hover { background:#066c68; }
+    .button.secondary { background:#e9f3f1; color:var(--teal); }
+    .button.secondary:hover { background:#d8eae6; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; align-items:center; }
+    #save-status { font-size:13px; color:var(--muted); }
+    .side-stat { display:flex; justify-content:space-between; margin:10px 0; }
+    progress { width:100%; height:12px; accent-color:var(--teal); }
+    .side-list { padding-left:20px; margin:10px 0; color:var(--muted); }
+    .side-list li { margin:7px 0; }
+    #export-view { display:none; }
+    #export-view.active { display:block; }
+    #workspace.hidden { display:none; }
+    .export-body { white-space:pre-wrap; background:#f8faf9; border:1px solid var(--line); border-radius:12px; padding:20px; font-family:inherit; line-height:1.7; }
+    @media(max-width:1050px) { .layout { grid-template-columns:210px 1fr; } .sidebar { grid-column:1/-1; position:static; } }
+    @media(max-width:720px) { .layout { display:block; } .panel { margin-bottom:16px; } .stages { position:static; } .grid2,.audit-grid,.rating-grid { grid-template-columns:1fr; } .intro { display:block; } header { padding:16px 24px; } }
+    @media print { header,.intro,.notice,.stages,.sidebar,.actions { display:none!important; } main { max-width:none; margin:0; padding:0; } .layout { display:block; } #workspace { display:none!important; } #export-view { display:block!important; border:0; box-shadow:none; } .export-body { border:0; padding:0; } }
+  </style>
+</head>
+<body>
+  <header><strong>AI for Community Change</strong><small>Teacher workflow prototype</small></header>
+  <main>
+    <div class="intro"><div><div class="eyebrow">Concept demo</div><h1>Plan a community design project</h1><p>Move from listening to a first test, with a teacher checkpoint at each stage.</p></div><div class="intro-actions"><a class="button secondary" href="wayfinding-review.html">Review rubric</a><button class="button secondary" id="export-toggle">Preview export</button></div></div>
+    <div class="notice"><strong>Sample data only.</strong> This browser demo saves to this device. Do not enter student names, faces, work, or private information.</div>
+    <div class="layout">
+      <nav class="panel stages" aria-label="Design stages" id="stage-nav"></nav>
+      <section class="panel" id="workspace">
+        <div class="tag" id="stage-tag"></div><h2 id="stage-title"></h2><p id="stage-description"></p>
+        <div class="section" id="warmup-section"><h3>Optional opening prompt</h3><label for="warmup-select">Choose a prompt for this stage</label><select id="warmup-select"></select><p id="warmup-text" style="margin-top:12px"></p><p class="hint">Adapted from Colorado’s Q2 2026 warm-up questions. The teacher may skip or revise it for local context.</p></div>
+        <div class="section"><h3>Teacher move</h3><p id="teacher-move"></p><h3>Prompt to give learners</h3><p id="student-prompt"></p></div>
+        <div class="section"><h3>Classroom activities</h3><p class="hint">Adapted from the Colorado pilot. Group and solo paths use the same learning criteria.</p><div id="classroom-activities"></div></div>
+        <div class="section" id="rating-workbench" hidden><h3>Turn ratings into a shortlist</h3><p class="hint">Teacher view. Enter only de-identified aggregate results: response count and mean stars (1–3) for each criterion. Do not paste names or individual Form responses.</p><div id="rating-rows"></div><button class="button secondary" type="button" id="add-problem">Add problem</button><h3 style="margin-top:24px">Google Form setup</h3><p class="hint">Use one grid per criterion, with the same problem list as rows and 1, 2, 3 stars as columns. The school account should own the Form and raw responses.</p><div class="blueprint" id="form-blueprint"></div><h3 style="margin-top:24px">Ranked results</h3><div id="ranking-results"></div></div>
+        <div class="section" id="selected-issue-section" hidden><h3>Selected need</h3><p id="selected-issue"></p><p class="hint">The teacher makes the final selection. Carry this need into idea generation, the pitch, and the next test.</p></div>
+        <div class="section" id="resources-section"><h3>Resources</h3><div id="resources"></div></div>
+        <div class="section"><h3>Save a teacher-facing record</h3><label for="learning-path">Path used in this stage</label><select id="learning-path"><option value="unplugged">Unplugged</option><option value="ai">AI supported</option></select><div class="grid2"><div><label for="artifact-title">Artifact label</label><input id="artifact-title" placeholder="e.g., De-identified interview summary"></div><div><label for="artifact-url">Artifact link (optional)</label><input id="artifact-url" type="url" placeholder="https://…"></div></div><p class="hint">Link only to content approved for this context. The demo stores a reference, not the file.</p><label for="teacher-note">Teacher reflection / next move</label><textarea id="teacher-note" placeholder="What did the class learn, and what needs another iteration?"></textarea></div>
+        <div class="section"><h3>Wayfinding Audit <small style="font-weight:400;color:var(--muted)">when AI is used</small></h3><div class="audit-grid" id="audit-fields"></div></div>
+        <div class="actions"><button class="button" id="save-button">Save stage</button><button class="button secondary" id="complete-button">Mark stage complete</button><span id="save-status" role="status"></span></div>
+      </section>
+      <section class="panel" id="export-view"><div class="tag">Editable outline</div><h2>One iteration, ready to shape</h2><p>This outline follows the Challenge sections; it does not claim a finished submission.</p><div class="export-body" id="export-body"></div><div class="actions"><button class="button" id="print-button">Print / save PDF</button></div></section>
+      <aside class="panel sidebar"><h3>Project overview</h3><label for="project-title">Project title</label><input id="project-title" value="Community Design Pilot"><label for="project-context">Local context</label><textarea id="project-context" placeholder="Describe the community need without student identifiers."></textarea><div class="section"><div class="side-stat"><strong>Stages complete</strong><span id="completed-count">0 / 5</span></div><progress id="progress" value="0" max="5"></progress><h3 style="margin-top:24px">What this first build shows</h3><ul class="side-list"><li>Teacher activity sequence</li><li>Form setup and aggregate rating shortlist</li><li>Pitch template and artifact references</li><li>Wayfinding Audit and export preview</li></ul></div></aside>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

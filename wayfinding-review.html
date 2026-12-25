@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source-grounded review rubric · AI for Community Change</title>
+  <style>:root{--navy:#142640;--ink:#22364b;--teal:#087f7a;--line:#dce5e7}*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:var(--ink);font:16px/1.5 system-ui,sans-serif}header{background:var(--navy);color:#fff;padding:18px 24px}header a{color:#fff}main{max-width:1040px;margin:28px auto;padding:0 20px 60px}h1,h2,h3{color:var(--navy)}h1{font-size:34px;margin:7px 0}.eyebrow{color:var(--teal);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.notice{background:#fff4e8;border:1px solid #edcfae;padding:13px 16px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:22px}.card,.feedback{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}.card h2{font-size:19px;margin:0 0 7px}.card p{margin:0 0 12px}.card label{display:block;font-size:14px;font-weight:700;margin-top:10px}select,textarea{display:block;width:100%;border:1px solid #bfcdd2;border-radius:9px;padding:9px 10px;color:var(--ink);font:inherit;margin-top:5px}textarea{min-height:82px;resize:vertical}.feedback{margin-top:18px;background:#e3f3f0}.feedback h2{margin:0 0 8px}.feedback p{margin:0}@media(max-width:700px){.grid{grid-template-columns:1fr}}@media print{header{display:none}body{background:#fff}.grid{display:block}.card{break-inside:avoid;margin-bottom:12px}}</style>
+</head>
+<body>
+  <header><a href="index.html">← Teacher workflow</a></header>
+  <main>
+    <div class="eyebrow">Teacher review prototype</div>
+    <h1>Source-grounded review rubric</h1>
+    <p>Use this to review evidence behind one proposed solution. The four Wayfinding Audit steps remain in each design stage.</p>
+    <p class="notice"><strong>Sample or de-identified notes only.</strong> This local demo saves to this browser. Status and next-question prompts are rule-based previews for teacher editing, not AI grading or verification of linked sources.</p>
+    <p><strong>Selected need:</strong> <span id="need"></span></p>
+    <div class="grid" id="criteria"></div>
+    <div class="feedback"><h2>Next question preview</h2><p id="next-question"></p></div>
+  </main>
+  <script>
+    const KEY = "rai_teacher_demo_v1";
+    const CRITERIA = [
+      { id: "community", title: "Community evidence", prompt: "Is the need supported by interviews or observations from people who experience it?", next: "Which additional perspective or observation would test this need?" },
+      { id: "sources", title: "AI output checks", prompt: "If AI contributed claims, were they compared with independent sources and local knowledge?", next: "Which claim needs a second independent source or local check?" },
+      { id: "safety", title: "Safety and privacy", prompt: "Does the proposal avoid personal data and address consent, access, and possible harm?", next: "What private information or possible harm still needs a safeguard?" },
+      { id: "human", title: "Human decision", prompt: "Does a person explain what was accepted, changed, or rejected, and why?", next: "Who will make the final decision, and what evidence will they use?" },
+    ];
+    let data;
+    try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { data = {}; }
+    data.rubric ??= {};
+    document.getElementById("need").textContent = data.selectedProblem || "Choose a need in the Define stage.";
+    const container = document.getElementById("criteria");
+    function save() { localStorage.setItem(KEY, JSON.stringify(data)); updateNext(); }
+    function updateNext() { const next = CRITERIA.find(item => data.rubric[item.id]?.status !== "supported" || !data.rubric[item.id]?.note.trim()); const record = next && data.rubric[next.id]; document.getElementById("next-question").textContent = next ? (record.status === "supported" && !record.note.trim() ? "Describe the source or observation supporting " + next.title.toLowerCase() + "." : next.next) : "All four checks have teacher notes and are marked supported. Review the evidence and decide what to test next."; }
+    for (const item of CRITERIA) {
+      data.rubric[item.id] ??= { status: "unreviewed", note: "" };
+      const card = document.createElement("section"); card.className = "card";
+      const title = document.createElement("h2"); title.textContent = item.title;
+      const prompt = document.createElement("p"); prompt.textContent = item.prompt;
+      const statusLabel = document.createElement("label"); statusLabel.textContent = "Teacher status";
+      const status = document.createElement("select");
+      for (const [value, label] of [["unreviewed", "Not reviewed"], ["progress", "Needs more evidence"], ["supported", "Supported by evidence"]]) { const option = document.createElement("option"); option.value = value; option.textContent = label; status.append(option); }
+      status.value = data.rubric[item.id].status;
+      status.addEventListener("change", () => { data.rubric[item.id].status = status.value; save(); });
+      statusLabel.append(status);
+      const noteLabel = document.createElement("label"); noteLabel.textContent = "Evidence or next teacher question";
+      const note = document.createElement("textarea"); note.value = data.rubric[item.id].note; note.placeholder = "De-identified notes only";
+      note.addEventListener("input", () => { data.rubric[item.id].note = note.value; save(); });
+      noteLabel.append(note);
+      card.append(title, prompt, statusLabel, noteLabel); container.append(card);
+    }
+    updateNext();
+  </script>
+</body></html>
